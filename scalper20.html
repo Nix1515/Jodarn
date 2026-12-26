@@ -103,18 +103,18 @@
 		.bot-line { display:flex; align-items:center; justify-content:space-between; padding:5px 0 1px; color:#73787d; font-size:11px; }
 		.bot-line strong { color:#20895d; font-weight:600; }
 		.bot-line.paused strong { color:#8a8a8a; }
-		.account-metrics { display:grid; gap:9px; padding:8px 0 9px; }
+		.account-metrics { display:grid; gap:3px; padding:5px 0 6px; }
 		.metric { display:grid; grid-template-columns:auto 1fr auto; align-items:baseline; gap:9px; font-size:14px; }
 		.metric .leader { height:3px; background:radial-gradient(circle,#e6e6e6 1.2px,transparent 1.3px) left center/5px 3px repeat-x; }
 		.metric strong { font-size:14px; }
-		.position-heading { height:39px; display:flex; align-items:center; justify-content:space-between; padding:0 18px; color:#8b8b8b; background:#f7f7f7; font-size:14px; font-weight:600; }
+		.position-heading { height:29px; display:flex; align-items:center; justify-content:space-between; padding:0 18px; color:#8b8b8b; background:#f7f7f7; font-size:14px; font-weight:600; }
 		.position-card { border-bottom:1px solid var(--line); }
-		.position-row { width:100%; min-height:70px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:8px 18px 7px 20px; text-align:left; }
-		.position-description { display:grid; gap:3px; font-size:14px; font-weight:600; }
+		.position-row { width:100%; min-height:27px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:1px 18px 1px 20px; text-align:left; }
+		.position-description { display:grid; gap:0; font-size:14px; font-weight:600; line-height:1.05; }
 		.position-description .side { color:var(--blue-dark); }
 		.position-description .side.sell,.history-row .side.sell { color:#ff5361; }
-		.position-description .prices { color:#8a8a8a; }
-		.position-profit { color:var(--red); font-size:19px; font-weight:600; }
+		.position-description .prices { color:#8a8a8a; font-size:12px; line-height:1.05; }
+		.position-profit { color:var(--red); font-size:16px; font-weight:600; }
 		.position-summary { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
 		.position-summary .opened-at { color:#9ba3ad; font-size:12px; font-weight:400; white-space:nowrap; }
 		.position-details { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; padding:0 20px 12px; color:#aeb5be; font-size:12px; }
@@ -354,7 +354,7 @@
 			{symbol:'NZDUSD',description:'New Zealand Dollar vs US Dollar',bid:'0.56751',ask:'0.56752',change:'-0.17%',delta:'-96',low:'0.56733',high:'0.56864'},
 			{symbol:'USDCAD',description:'US Dollar vs Canadian Dollar',bid:'1.40636',ask:'1.40638',change:'+0.03%',delta:'+45',low:'1.40538',high:'1.40677'},
 			{symbol:'USDSEK',description:'US Dollar vs Swedish Krona',bid:'9.90540',ask:'9.90640',change:'+0.13%',delta:'+1280',low:'9.87862',high:'9.91200'},
-			{symbol:'XAUUSD',description:'Gold vs US Dollar',assetClass:'metal',bid:'3620.62',ask:'3625.79',change:'+0.12%',delta:'+28',low:'3624.62',high:'3632.80'},
+			{symbol:'XAUUSD.s',description:'Gold vs US Dollar',assetClass:'metal',bid:'3620.62',ask:'3625.79',change:'+0.12%',delta:'+28',low:'3624.62',high:'3632.80'},
 			{symbol:'BTCUSD',description:'Bitcoin vs US Dollar',assetClass:'crypto',bid:'67100.50',ask:'67105.50',change:'+0.24%',delta:'+158',low:'66725.30',high:'67281.60'},
 			{symbol:'ETHUSD',description:'Ethereum vs US Dollar',assetClass:'crypto',bid:'3512.40',ask:'3512.90',change:'+0.18%',delta:'+63',low:'3488.20',high:'3524.80'},
 			{symbol:'SOLUSD',description:'Solana vs US Dollar',assetClass:'crypto',bid:'155.280',ask:'155.320',change:'-0.11%',delta:'-17',low:'153.940',high:'156.020'},
@@ -377,7 +377,7 @@
 			console.error('Unable to save the starting balance for the next refresh.', error);
 		}
 		const maxTradeVolume = 0.01;
-		const botSymbol = market.find(item=>item.symbol==='XAUUSD');
+		const botSymbol = market.find(item=>item.symbol==='XAUUSD.s');
 		let balance = startingBalance, selectedSymbol = botSymbol, currentPeriod = 'M1';
 		let toastTimeout, botRunning = true, simulationTick = 0, historyTab = 'POSITIONS';
 		const botStartupDelay = 10000, botStartedAt = Date.now();
@@ -460,9 +460,9 @@
 			renderedPositionsKey=positionsKey;
 			list.innerHTML=positions.map(position=>{
 				const item=market.find(entry=>entry.symbol===position.symbol),isExpanded=position.id===expandedPositionId,detailsId=`position-details-${position.ticket}`;
-				const targetDistance=position.targetProfit/(position.volume*(position.symbol==='XAUUSD'?100:100000));
+				const targetDistance=position.targetProfit/(position.volume*(position.symbol==='XAUUSD.s'?100:100000));
 				const takeProfit=position.openPrice+(position.side==='buy'?targetDistance:-targetDistance);
-				return `<article class="position-card"><button class="position-row" type="button" data-position-id="${position.id}" aria-expanded="${isExpanded}" aria-controls="${detailsId}"><span class="position-description"><span class="position-summary"><span>${position.symbol}, <span class="side ${position.side}">${position.side} ${position.volume.toFixed(2)}</span></span><time class="opened-at">${position.openedAt}</time></span><span class="prices">${formatPrice(item,position.openPrice)} → ${formatPrice(item,position.mark)}</span></span><strong class="position-profit" style="color:${position.profit>=0?'#1685ff':'#ff5361'}">${position.profit.toFixed(2)}</strong></button><div class="position-details" id="${detailsId}" ${isExpanded?'':'hidden'}><div class="position-detail"><span>#${position.ticket}</span></div><div class="position-detail"><span>Open:</span><span>${position.openedAt}</span></div><div class="position-detail"><span>S / L:</span><span>—</span></div><div class="position-detail"><span>Swap:</span><span>${position.swap.toFixed(2)}</span></div><div class="position-detail"><span>T / P:</span><span>${formatPrice(item,takeProfit)}</span></div><div class="position-detail"><span>Commission:</span><span>${position.commission.toFixed(2)}</span></div></div></article>`;
+				return `<article class="position-card"><button class="position-row" type="button" data-position-id="${position.id}" aria-expanded="${isExpanded}" aria-controls="${detailsId}"><span class="position-description"><span class="position-summary"><span>${position.symbol}, <span class="side ${position.side}">${position.side} ${position.volume.toFixed(2)}</span></span></span><span class="prices">${formatPrice(item,position.openPrice)} → ${formatPrice(item,position.mark)}</span></span><strong class="position-profit" style="color:${position.profit>=0?'#1685ff':'#ff5361'}">${position.profit.toFixed(2)}</strong></button><div class="position-details" id="${detailsId}" ${isExpanded?'':'hidden'}><div class="position-detail"><span>#${position.ticket}</span></div><div class="position-detail"><span>S / L:</span><span>—</span></div><div class="position-detail"><span>Swap:</span><span>${position.swap.toFixed(2)}</span></div><div class="position-detail"><span>T / P:</span><span>${formatPrice(item,takeProfit)}</span></div><div class="position-detail"><span>Commission:</span><span>${position.commission.toFixed(2)}</span></div></div></article>`;
 			}).join('');
 			list.querySelectorAll('[data-position-id]').forEach(row=>row.addEventListener('click',()=>{
 				const id=Number(row.dataset.positionId);
@@ -479,8 +479,8 @@
 			document.querySelector('#orders-filled').textContent=orders.length;
 			document.querySelector('#orders-total').textContent=orders.length;
 			list.innerHTML=historyTab==='ORDERS'
-				?orders.length?orders.slice().reverse().map(order=>`<div class="history-row order-row"><strong class="history-title">${order.symbol}, <span class="side ${order.side}">${order.side}</span></strong><time class="history-date">${order.closedAt}</time><span class="history-details">${order.volume.toFixed(2)} / ${order.volume.toFixed(2)} at market</span><b class="history-value order-status">FILLED</b></div>`).join(''):'<div class="empty-view">No orders yet.</div>'
-				:rows.length?rows.slice().reverse().map(trade=>{const item=market.find(entry=>entry.symbol===trade.symbol),isDeal=trade.kind==='deal',details=isDeal?`${trade.volume.toFixed(2)} at ${formatPrice(item,trade.closePrice)}`:`${trade.volume.toFixed(2)} at ${formatPrice(item,trade.openPrice)} → ${formatPrice(item,trade.closePrice)}`;return `<div class="history-row"><strong class="history-title">${trade.symbol}, <span class="side ${trade.side}">${trade.side}${isDeal?' out':` ${trade.volume.toFixed(2)}`}</span></strong><time class="history-date">${trade.closedAt}</time><span class="history-details">${details}</span><b class="history-value closed" style="color:${trade.profit>=0?'#1685ff':'#ff5361'}">${trade.profit.toFixed(2)}</b></div>`;}).join(''):'<div class="empty-view">No history yet. Trading activity will appear here.</div>';
+				?orders.length?orders.slice().reverse().map(order=>`<div class="history-row order-row"><strong class="history-title">${order.symbol}, <span class="side ${order.side}">${order.side}</span></strong><span class="history-details">${order.volume.toFixed(2)} / ${order.volume.toFixed(2)} at market</span><b class="history-value order-status">FILLED</b></div>`).join(''):'<div class="empty-view">No orders yet.</div>'
+				:rows.length?rows.slice().reverse().map(trade=>{const item=market.find(entry=>entry.symbol===trade.symbol),isDeal=trade.kind==='deal',details=isDeal?`${trade.volume.toFixed(2)} at ${formatPrice(item,trade.closePrice)}`:`${trade.volume.toFixed(2)} at ${formatPrice(item,trade.openPrice)} → ${formatPrice(item,trade.closePrice)}`;return `<div class="history-row"><strong class="history-title">${trade.symbol}, <span class="side ${trade.side}">${trade.side}${isDeal?' out':` ${trade.volume.toFixed(2)}`}</span></strong><span class="history-details">${details}</span><b class="history-value closed" style="color:${trade.profit>=0?'#1685ff':'#ff5361'}">${trade.profit.toFixed(2)}</b></div>`;}).join(''):'<div class="empty-view">No history yet. Trading activity will appear here.</div>';
 			const total=closedTrades.reduce((sum,trade)=>sum+trade.profit,0);
 			document.querySelector('#history-profit').textContent=total.toFixed(2);
 			document.querySelector('#history-profit').style.color=total>=0?'#5fa8ff':'#ff5361';
