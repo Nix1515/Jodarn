@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title></title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgNude: '#FBECE1',
+            cardCream: '#FAF5EE',
+            cardBorder: 'rgba(13, 51, 29, 0.08)',
+            forest: '#0D331D',
+            forestHover: '#134729',
+            forestDark: '#071F11',
+            mutedText: '#7A8C80',
+            bronzeBg: '#EEDCD0',
+            bronzeText: '#8A5237',
+            activeBg: '#E3EBDC',
+            activeText: '#3B6B2B',
+            softBorder: '#E8DED5'
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+
+  <style>
+    body {
+      background-color: #FBECE1;
+      color: #0D331D;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .glass-toast {
+      background: rgba(250, 245, 238, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(13, 51, 29, 0.12);
+      box-shadow: 0 8px 32px 0 rgba(13, 51, 29, 0.08);
+    }
+
+    .plan-card-unselected {
+      background: #FAF5EE;
+      color: #0D331D;
+      border: 1px solid rgba(13, 51, 29, 0.08);
+      border-radius: 20px;
+      transition: all 0.25s ease;
+    }
+
+    .plan-card-selected {
+      background: #0D331D !important;
+      color: #FAF5EE !important;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(13, 51, 29, 0.3);
+      transition: all 0.25s ease;
+    }
+    .plan-card-selected .plan-title,
+    .plan-card-selected .plan-price,
+    .plan-card-selected .plan-desc,
+    .plan-card-selected li {
+      color: #FAF5EE !important;
+    }
+
+    .glass-card {
+      background: #FAF5EE;
+      border: 1px solid rgba(13, 51, 29, 0.08);
+      border-radius: 20px;
+    }
+
+    .input-field {
+      background: #FAF5EE;
+      border: 1px solid rgba(13, 51, 29, 0.15);
+      border-radius: 12px;
+      color: #0D331D;
+      transition: all 0.2s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #0D331D;
+      box-shadow: 0 0 0 3px rgba(13, 51, 29, 0.08);
+    }
+
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FAF5EE;
+      transition: all 0.25s ease;
+    }
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .payment-sub-card {
+      background: #FAF5EE;
+      border: 1px solid rgba(13, 51, 29, 0.1);
+      border-radius: 16px;
+      padding: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .modal-backdrop {
+      background: rgba(13, 51, 29, 0.4);
+      backdrop-filter: blur(4px);
+    }
+
+    #broker-modal.modal-backdrop {
+      background: rgba(1, 3, 10, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    #broker-modal > div {
+      border: 1px solid rgba(240, 248, 255, 0.16);
+      background:
+        radial-gradient(ellipse 62% 54% at 52% 86%, rgba(18, 68, 255, 0.72) 0%, rgba(6, 42, 190, 0.48) 38%, transparent 100%),
+        radial-gradient(ellipse 44% 40% at 104% 62%, rgba(5, 25, 161, 0.42) 0%, transparent 100%),
+        linear-gradient(135deg, #02030a 0%, #030819 58%, #01030a 100%);
+      color: aliceblue;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+    }
+
+    #broker-modal h3,
+    #broker-modal p,
+    #broker-modal label,
+    #broker-modal button {
+      color: aliceblue;
+    }
+
+    #broker-modal .input-field,
+    #broker-modal select.input-field {
+      border-color: rgba(240, 248, 255, 0.28);
+      background: rgba(5, 12, 24, 0.58);
+      color: aliceblue;
+    }
+
+    #broker-modal .input-field::placeholder {
+      color: rgba(240, 248, 255, 0.68);
+    }
+
+    #broker-modal button[type="button"]:not([onclick="closeBrokerModal()"]),
+    #broker-modal button[type="submit"] {
+      border-color: rgba(240, 248, 255, 0.3);
+    }
+
+    #plan-card-pro.plan-card-unselected,
+    #plan-card-pro.plan-card-selected {
+      background: #1d3f91 !important;
+    }
+
+    #plan-card-bronze.plan-card-unselected,
+    #plan-card-bronze.plan-card-selected {
+      background: #2864d7 !important;
+    }
+
+    #plan-card-platinum.plan-card-unselected,
+    #plan-card-platinum.plan-card-selected {
+      background: #102b70 !important;
+    }
+
+    #plan-card-pro,
+    #plan-card-bronze,
+    #plan-card-platinum {
+      color: aliceblue !important;
+      border: 0;
+      border-radius: 22px;
+      box-shadow: 0 8px 18px rgba(12, 35, 95, 0.12);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #plan-card-pro:hover,
+    #plan-card-bronze:hover,
+    #plan-card-platinum:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(12, 35, 95, 0.16);
+    }
+
+    #plan-card-pro .plan-title,
+    #plan-card-bronze .plan-title,
+    #plan-card-platinum .plan-title {
+      color: aliceblue !important;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+    }
+
+    #plan-card-pro .plan-price,
+    #plan-card-bronze .plan-price,
+    #plan-card-platinum .plan-price {
+      color: aliceblue !important;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(28px, 4.5vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    #plan-card-pro .plan-price span,
+    #plan-card-bronze .plan-price span,
+    #plan-card-platinum .plan-price span,
+    #plan-card-pro .plan-desc,
+    #plan-card-bronze .plan-desc,
+    #plan-card-platinum .plan-desc,
+    #plan-card-pro li,
+    #plan-card-bronze li,
+    #plan-card-platinum li {
+      color: aliceblue !important;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    #plan-card-pro .plan-price span,
+    #plan-card-bronze .plan-price span,
+    #plan-card-platinum .plan-price span {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0;
+      opacity: 0.88;
+    }
+
+    #plan-card-pro .plan-desc,
+    #plan-card-bronze .plan-desc,
+    #plan-card-platinum .plan-desc,
+    #plan-card-pro li,
+    #plan-card-bronze li,
+    #plan-card-platinum li {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    #plan-card-pro li svg,
+    #plan-card-bronze li svg,
+    #plan-card-platinum li svg {
+      color: aliceblue !important;
+    }
+
+    #plan-card-pro [id^="check-"],
+    #plan-card-bronze [id^="check-"],
+    #plan-card-platinum [id^="check-"] {
+      background: rgba(240, 248, 255, 0.2) !important;
+      color: aliceblue !important;
+    }
+
+    #tab-content-plans > .glass-card {
+      background: #1d3f91;
+      border: 1px solid rgba(240, 248, 255, 0.3);
+      border-radius: 22px;
+      color: aliceblue !important;
+      box-shadow: 0 8px 20px rgba(29, 63, 145, 0.16);
+    }
+
+    #tab-content-plans > .glass-card h3,
+    #tab-content-plans > .glass-card h4,
+    #tab-content-plans > .glass-card p,
+    #tab-content-plans > .glass-card label,
+    #tab-content-plans > .glass-card span,
+    #tab-content-plans > .glass-card div {
+      color: aliceblue !important;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    #tab-content-plans > .glass-card h3 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+    }
+
+    #tab-content-plans > .glass-card h4 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    #tab-content-plans > .glass-card .payment-sub-card {
+      background: rgba(8, 45, 145, 0.28);
+      border: 1px solid rgba(240, 248, 255, 0.28);
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(8, 45, 145, 0.12);
+    }
+
+    #tab-content-plans > .glass-card .input-field {
+      border: 1px solid rgba(240, 248, 255, 0.48);
+      background: rgba(8, 45, 145, 0.32);
+      color: aliceblue;
+    }
+
+    #tab-content-plans > .glass-card .input-field::placeholder {
+      color: rgba(240, 248, 255, 0.72);
+    }
+
+    #tab-content-plans > .glass-card select option {
+      background: #185DF1;
+      color: aliceblue;
+    }
+
+    #tab-content-plans > .glass-card .border-t {
+      border-color: rgba(240, 248, 255, 0.32);
+    }
+
+    #tab-content-account .glass-card {
+      background: #1d3f91;
+      border: 1px solid rgba(240, 248, 255, 0.28);
+      color: aliceblue;
+      box-shadow: 0 8px 18px rgba(12, 35, 95, 0.12);
+    }
+
+    #tab-content-account > div:nth-child(2) .glass-card:nth-child(3n + 1) {
+      background: #1d3f91;
+    }
+
+    #tab-content-account > div:nth-child(2) .glass-card:nth-child(3n + 2) {
+      background: #2864d7;
+    }
+
+    #tab-content-account > div:nth-child(2) .glass-card:nth-child(3n) {
+      background: #102b70;
+    }
+
+    #tab-content-account > div:nth-child(2) .glass-card,
+    #tab-content-account > div:nth-child(2) .glass-card * {
+      color: aliceblue !important;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    #broker-accounts-container > .glass-card {
+      background: #2864d7;
+    }
+
+    #broker-accounts-container > .glass-card > div:first-child > div:first-child > span:first-child,
+    #broker-accounts-container > .glass-card > div:nth-child(2),
+    #broker-accounts-container > .glass-card > div:nth-child(4) div,
+    #broker-accounts-container > .glass-card > div:nth-child(4) span,
+    #broker-accounts-container > .glass-card > div:nth-child(5) > div:last-child {
+      color: aliceblue !important;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    #payment-history-container {
+      background: #102b70;
+      color: aliceblue;
+    }
+
+    #payment-history-container > div > div,
+    #payment-history-container > div > div * {
+      color: aliceblue !important;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    #tab-content-account > div:nth-child(4) .glass-card label {
+      color: aliceblue !important;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    #tab-content-account > div:nth-child(4) .glass-card {
+      background: #1d3f91;
+    }
+
+    #tab-content-account > div:nth-child(4) .glass-card .input-field {
+      border-color: rgba(240, 248, 255, 0.48);
+      background: rgba(8, 45, 145, 0.32);
+      color: aliceblue;
+    }
+
+    #tab-content-account > div:nth-child(4) .glass-card .input-field::placeholder {
+      color: rgba(240, 248, 255, 0.72);
+    }
+
+    #payment-pending-alert {
+      border-color: rgba(240, 248, 255, 0.3);
+      background: #185df1;
+      color: aliceblue !important;
+      box-shadow: 0 6px 16px rgba(24, 93, 241, 0.16);
+    }
+
+    #payment-pending-alert > div {
+      color: aliceblue !important;
+    }
+
+    #tab-content-account > div:nth-child(3) h2,
+    #tab-content-account > div:nth-child(4) h2 {
+      color: aliceblue;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+    }
+
+    #tab-content-xbot > div:first-child > .text-mutedText,
+    #tab-content-xbot > div:first-child h1,
+    #tab-content-xbot > div:first-child p {
+      color: aliceblue !important;
+    }
+
+    #tab-content-xbot > div:first-child p {
+      color: rgba(240, 248, 255, 0.78) !important;
+    }
+
+    #tab-content-xbot > div:first-child .text-mutedText {
+      opacity: 0.78;
+    }
+
+    #tab-content-xbot .xbot-add-account {
+      border: 1px solid rgba(129, 230, 255, 0.42);
+      background: #19bfe7;
+      color: #05243a;
+      box-shadow: 0 8px 20px rgba(25, 191, 231, 0.16);
+    }
+
+    #tab-content-xbot .xbot-add-account:hover {
+      background: #43d2f3;
+    }
+
+    #broker-accounts-container > .xbot-account-card {
+      padding: clamp(18px, 5vw, 28px);
+      border: 1px solid rgba(148, 180, 214, 0.15);
+      border-radius: 22px;
+      background: linear-gradient(155deg, #172333 0%, #101923 55%, #0d151f 100%);
+      color: #e7edf8;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    .xbot-account-card .xbot-card-header,
+    .xbot-account-card .xbot-account-title,
+    .xbot-account-card .xbot-card-actions,
+    .xbot-account-card .xbot-control-heading,
+    .xbot-account-card .xbot-status-row,
+    .xbot-account-card .xbot-control-buttons {
+      display: flex;
+      align-items: center;
+    }
+
+    .xbot-account-card .xbot-card-header,
+    .xbot-account-card .xbot-status-row {
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .xbot-account-card .xbot-account-title,
+    .xbot-account-card .xbot-control-heading {
+      gap: 10px;
+      color: #f1f5fb;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.025em;
+    }
+
+    .xbot-account-card .xbot-account-title svg,
+    .xbot-account-card .xbot-control-heading svg {
+      width: 19px;
+      height: 19px;
+      color: #d8e8ff;
+    }
+
+    .xbot-account-card .xbot-account-title > div {
+      display: grid;
+      gap: 2px;
+    }
+
+    .xbot-account-card .xbot-account-name {
+      color: rgba(221, 233, 250, 0.62);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .xbot-account-card .xbot-card-actions {
+      gap: 12px;
+    }
+
+    .xbot-account-card .xbot-card-actions button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px;
+      border: 0;
+      background: transparent;
+      color: #ff6575;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .xbot-account-card .xbot-card-actions button:hover {
+      color: #ff9aa5;
+    }
+
+    .xbot-account-card .xbot-card-actions svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .xbot-account-card .xbot-account-fields {
+      display: grid;
+      gap: 11px;
+      margin-top: 18px;
+    }
+
+    .xbot-account-card .xbot-field {
+      display: grid;
+      gap: 5px;
+    }
+
+    .xbot-account-card .xbot-field-label,
+    .xbot-account-card .xbot-control-label {
+      color: #82b8ff;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .xbot-account-card .xbot-field-value {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 40px;
+      padding: 0 13px;
+      border: 1px solid rgba(141, 166, 199, 0.16);
+      border-radius: 11px;
+      background: rgba(5, 12, 21, 0.24);
+      color: #dce9fa;
+      font-size: 13px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .xbot-account-card .xbot-field-value button {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px;
+      border: 0;
+      background: transparent;
+      color: #82b8ff;
+    }
+
+    .xbot-account-card .xbot-field-value button svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .xbot-account-card .xbot-control-panel {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid rgba(148, 180, 214, 0.12);
+      border-radius: 16px;
+      background: rgba(4, 10, 18, 0.28);
+    }
+
+    .xbot-account-card .xbot-control-heading {
+      font-size: 14px;
+    }
+
+    .xbot-account-card .xbot-status-row {
+      margin-top: 13px;
+    }
+
+    .xbot-account-card .xbot-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 91, 111, 0.14);
+      color: #ff8391;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .xbot-account-card .xbot-status-pill.is-running {
+      background: rgba(50, 219, 161, 0.14);
+      color: #59e0b4;
+    }
+
+    .xbot-account-card .xbot-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .xbot-account-card .xbot-control-buttons {
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .xbot-account-card .xbot-control-buttons button {
+      display: inline-flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 10px;
+      color: #071725;
+      font-size: 12px;
+      font-weight: 700;
+      transition: filter 0.18s ease, transform 0.18s ease;
+    }
+
+    .xbot-account-card .xbot-control-buttons button:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .xbot-account-card .xbot-control-buttons button:disabled {
+      cursor: not-allowed;
+      opacity: 0.42;
+    }
+
+    .xbot-account-card .xbot-start-button {
+      background: #1f4f9f;
+      color: #78cfff !important;
+    }
+
+    .xbot-account-card .xbot-stop-button {
+      background: #f24b62;
+      color: #fff !important;
+    }
+
+    .xbot-account-card .xbot-stop-button:not(:disabled) {
+      background: #f24b62;
+      color: #fff !important;
+      box-shadow: 0 0 0 0 rgba(242, 75, 98, 0.62);
+      animation: xbotStopPulse 1.35s ease-out infinite;
+    }
+
+    @keyframes xbotStopPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(242, 75, 98, 0.58);
+      }
+      65% {
+        box-shadow: 0 0 0 8px rgba(242, 75, 98, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(242, 75, 98, 0);
+      }
+    }
+
+    .xbot-account-card .xbot-control-buttons svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .xbot-account-card .xbot-control-note {
+      margin-top: 10px;
+      color: rgba(221, 233, 250, 0.65);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .xbot-live-analysis {
+      margin-top: 18px;
+      padding: 14px 0 4px;
+    }
+
+    .xbot-live-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #f1f5fb;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .xbot-live-heading svg {
+      width: 18px;
+      height: 18px;
+      color: #74dfff;
+    }
+
+    .xbot-live-chart {
+      width: 100%;
+      height: 112px;
+      margin-top: 12px;
+      overflow: visible;
+    }
+
+    .xbot-live-chart .chart-under-glow {
+      fill: none;
+      stroke: rgba(255, 220, 136, 0.42);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: blur(5px);
+      opacity: 0.72;
+    }
+
+    .xbot-live-chart .chart-grid {
+      stroke: rgba(167, 201, 255, 0.16);
+      stroke-width: 1;
+    }
+
+    .xbot-live-chart .chart-line {
+      fill: none;
+      stroke: #d8c99d;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 430;
+      stroke-dashoffset: 430;
+      filter: drop-shadow(0 0 3px rgba(226, 189, 103, 0.62));
+      animation: xbotDrawLine 2.2s ease-out forwards, xbotLineGlow 2.2s ease-in-out 2.2s infinite alternate;
+    }
+
+    .xbot-live-chart .chart-point {
+      fill: #f1e3b6;
+      stroke: #d8c99d;
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 7px rgba(255, 220, 136, 0.88));
+      opacity: 0;
+      animation: xbotPointReveal 0.35s ease-out 1.7s forwards;
+    }
+
+    .xbot-live-steps {
+      display: grid;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .xbot-live-step {
+      display: grid;
+      grid-template-columns: 18px 1fr 8px;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 10px;
+      border: 1px solid rgba(148, 180, 214, 0.08);
+      border-radius: 10px;
+      background: rgba(4, 10, 18, 0.22);
+      color: #dce9fa;
+      font-size: 11px;
+    }
+
+    .xbot-live-step svg {
+      width: 17px;
+      height: 17px;
+      color: #e2bd67;
+    }
+
+    .xbot-live-step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e2bd67;
+      box-shadow: 0 0 9px rgba(255, 220, 136, 0.92);
+      animation: xbotStepPulse 1.2s ease-in-out infinite;
+    }
+
+    .xbot-live-footer {
+      margin-top: 12px;
+      text-align: center;
+      color: rgba(221, 233, 250, 0.62);
+      font-size: 11px;
+    }
+
+    @keyframes xbotDrawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes xbotLineGlow {
+      from { filter: drop-shadow(0 0 2px rgba(226, 189, 103, 0.38)); }
+      to { filter: drop-shadow(0 0 6px rgba(255, 220, 136, 0.82)); }
+    }
+
+    @keyframes xbotPointReveal {
+      to { opacity: 1; }
+    }
+
+    @keyframes xbotStepPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.82); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    #broker-accounts-container > .xbot-empty-state {
+      border: 1px dashed rgba(148, 180, 214, 0.28);
+      border-radius: 18px;
+      background: rgba(17, 29, 43, 0.74);
+      color: #dce9fa;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (max-width: 420px) {
+      .xbot-account-card .xbot-control-panel {
+        padding: 13px;
+      }
+
+      .xbot-account-card .xbot-control-buttons {
+        gap: 8px;
+      }
+
+      .xbot-account-card .xbot-control-buttons button {
+        padding: 8px 7px;
+        font-size: 11px;
+      }
+    }
+
+    #tab-content-account > div:first-child > .text-mutedText,
+    #tab-content-account > div:first-child h1,
+    #tab-content-plans > div:first-child > .text-mutedText,
+    #tab-content-plans > div:first-child h1 {
+      color: aliceblue !important;
+    }
+
+    #tab-content-plans > div:first-child > p {
+      color: rgba(240, 248, 255, 0.82) !important;
+    }
+
+    #tab-content-account > div:nth-child(3) > div:first-child,
+    #tab-content-account > div:nth-child(4) > div:first-child {
+      color: aliceblue;
+    }
+
+    #portal-section:not(.hidden) {
+      background:
+        radial-gradient(ellipse 62% 54% at 52% 86%, rgba(18, 68, 255, 0.95) 0%, rgba(6, 42, 190, 0.72) 38%, transparent 100%),
+        radial-gradient(ellipse 44% 40% at 104% 62%, rgba(5, 25, 161, 0.58) 0%, transparent 100%),
+        linear-gradient(135deg, #02030a 0%, #030819 58%, #01030a 100%);
+      background-attachment: fixed;
+    }
+
+    #portal-section:not(.hidden) > header {
+      background-color: transparent;
+    }
+
+    #portal-section input::placeholder,
+    #portal-section textarea::placeholder {
+      color: #fff !important;
+      opacity: 1;
+    }
+
+    #auth-section:not(.hidden) {
+      position: relative;
+      isolation: isolate;
+      flex: 1 0 auto;
+      min-height: 100vh;
+      padding: clamp(24px, 6vw, 64px);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 62% 54% at 52% 86%, rgba(18, 68, 255, 0.95) 0%, rgba(6, 42, 190, 0.72) 38%, transparent 100%),
+        radial-gradient(ellipse 44% 40% at 104% 62%, rgba(5, 25, 161, 0.58) 0%, transparent 100%),
+        linear-gradient(135deg, #02030a 0%, #030819 58%, #01030a 100%);
+    }
+
+    #auth-section:not(.hidden)::before {
+      position: absolute;
+      z-index: -1;
+      inset: -8%;
+      content: "";
+      background:
+        linear-gradient(132deg, transparent 30%, rgba(255, 255, 255, 0.35) 30.2%, transparent 31.5%),
+        linear-gradient(28deg, transparent 52%, rgba(100, 160, 194, 0.16) 52.2%, transparent 54%),
+        radial-gradient(ellipse at 34% 62%, rgba(255, 255, 255, 0.7), transparent 25%),
+        radial-gradient(ellipse at 73% 7%, rgba(255, 255, 255, 0.62), transparent 28%);
+      filter: blur(7px);
+      pointer-events: none;
+    }
+
+    #auth-section > div {
+      position: relative;
+      width: min(100%, 690px);
+      max-width: 690px;
+      padding: clamp(24px, 4vw, 36px);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      border-radius: clamp(30px, 6vw, 56px);
+      background:
+        radial-gradient(ellipse 62% 54% at 52% 86%, rgba(18, 68, 255, 0.38) 0%, rgba(6, 42, 190, 0.22) 38%, transparent 100%),
+        radial-gradient(ellipse 44% 40% at 104% 62%, rgba(5, 25, 161, 0.24) 0%, transparent 100%),
+        linear-gradient(135deg, rgba(2, 3, 10, 0.48) 0%, rgba(3, 8, 25, 0.42) 58%, rgba(1, 3, 10, 0.48) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.34),
+        inset 0 1px 1px rgba(255, 255, 255, 0.32),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(24px) saturate(135%);
+      -webkit-backdrop-filter: blur(24px) saturate(135%);
+    }
+
+    #auth-section #login-box.hidden,
+    #auth-section #register-box.hidden {
+      display: none;
+    }
+
+    #auth-section #login-box:not(.hidden),
+    #auth-section #register-box:not(.hidden) {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 2.5vw, 20px);
+    }
+
+    #auth-section #login-box:not(.hidden) > :not([hidden]) ~ :not([hidden]),
+    #auth-section #register-box:not(.hidden) > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 0;
+    }
+
+    #auth-section #login-box > div:first-child,
+    #auth-section #register-box > div:first-child {
+      order: 0;
+    }
+
+    #auth-section #login-box > div:first-child h2,
+    #auth-section #register-box > div:first-child h2 {
+      margin: 0;
+      color: #2659c9;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.045em;
+    }
+
+    #auth-section #login-box > div:first-child h2::after,
+    #auth-section #register-box > div:first-child h2::after {
+      display: block;
+      font-size: clamp(26px, 4vw, 34px);
+    }
+
+    #auth-section #login-box > div:first-child h2::after {
+      content: "Log in";
+    }
+
+    #auth-section #register-box > div:first-child h2::after {
+      content: "Sign up";
+    }
+
+    #auth-section #login-box > div:first-child p,
+    #auth-section #register-box > div:first-child p {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    #auth-section #login-box > p,
+    #auth-section #register-box > p {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: auto;
+      padding: 0;
+      margin: 0;
+      color: transparent;
+      font-size: 0;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    #auth-section #login-box > p a,
+    #auth-section #register-box > p a {
+      position: relative;
+      display: inline-block;
+      width: 64px;
+      height: 28px;
+      color: #2659c9;
+      font-size: 0;
+      font-weight: 400;
+      text-decoration: none;
+    }
+
+    #auth-section #login-box > p a::after,
+    #auth-section #register-box > p a::after {
+      font-size: clamp(13px, 1.8vw, 15px);
+      font-weight: 400;
+    }
+
+    #auth-section #login-box > p a::after {
+      content: "Sign up";
+    }
+
+    #auth-section #register-box > p a::after {
+      content: "Log in";
+    }
+
+    #auth-section #login-box > p a::after,
+    #auth-section #register-box > p a::after {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      pointer-events: none;
+    }
+
+    #auth-section #login-box form,
+    #auth-section #register-box form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      order: 1;
+    }
+
+    #auth-section #login-box form > div,
+    #auth-section #register-box form > div {
+      position: relative;
+      margin: 0;
+    }
+
+    #auth-section #login-box form label,
+    #auth-section #register-box form label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    #auth-section #login-box form input,
+    #auth-section #register-box form input {
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      min-height: 42px;
+      aspect-ratio: 8.8 / 1;
+      padding: 0 26px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      background: rgba(241, 249, 254, 0.36);
+      color: #145f86;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(15px, 2vw, 18px);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28);
+    }
+
+    #auth-section #login-box form input::placeholder,
+    #auth-section #register-box form input::placeholder {
+      color: #6fa9cb;
+      opacity: 1;
+    }
+
+    #auth-section #login-box form input:focus,
+    #auth-section #register-box form input:focus {
+      border-color: rgba(29, 117, 160, 0.7);
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(46, 137, 180, 0.14);
+    }
+
+    #auth-section #login-box form button,
+    #auth-section #register-box form button {
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      min-height: 42px;
+      aspect-ratio: 8.8 / 1;
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-top: clamp(8px, 2vw, 16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      background: #2659c9;
+      color: #fff;
+      font-size: clamp(16px, 2.4vw, 20px);
+      font-weight: 700;
+      box-shadow: 0 14px 24px rgba(38, 89, 201, 0.32);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    #auth-section #login-box form button:hover,
+    #auth-section #register-box form button:hover {
+      transform: translateY(-1px);
+      background: #1f4fb8;
+      box-shadow: 0 17px 28px rgba(38, 89, 201, 0.36);
+    }
+
+    #auth-section #login-box > div.flex.items-center,
+    #auth-section #register-box > div.flex.items-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      order: 2;
+    }
+
+    #auth-section #login-box > div.flex.items-center > div,
+    #auth-section #register-box > div.flex.items-center > div {
+      height: 1px;
+      border-color: rgba(75, 146, 185, 0.32);
+    }
+
+    #auth-section #login-box > div.flex.items-center span,
+    #auth-section #register-box > div.flex.items-center span {
+      color: #6fa9cb;
+      font-size: 0;
+      text-transform: none;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    #auth-section #login-box > div.flex.items-center span::after,
+    #auth-section #register-box > div.flex.items-center span::after {
+      content: "or continue with";
+      font-size: clamp(14px, 2vw, 16px);
+    }
+
+    #auth-section #login-box > button,
+    #auth-section #register-box > button {
+      box-sizing: border-box;
+      width: 100%;
+      height: auto;
+      min-height: 42px;
+      aspect-ratio: 8.8 / 1;
+      padding-top: 0;
+      padding-bottom: 0;
+      order: 3;
+      border: 2px solid rgba(53, 130, 174, 0.34);
+      border-radius: 999px;
+      background: rgba(218, 239, 251, 0.18);
+      color: #17658e;
+      font-size: clamp(14px, 2vw, 17px);
+      font-weight: 500;
+      box-shadow: none;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    #auth-section #login-box > button:hover,
+    #auth-section #register-box > button:hover {
+      border-color: rgba(35, 115, 159, 0.55);
+      background: rgba(240, 249, 255, 0.38);
+    }
+
+    #auth-section #login-box > button svg,
+    #auth-section #register-box > button svg {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 480px) {
+      #auth-section:not(.hidden) {
+        padding: 20px 14px;
+      }
+
+      #auth-section > div {
+        padding: 24px 18px;
+        border-radius: 28px;
+      }
+
+      #auth-section #login-box:not(.hidden),
+      #auth-section #register-box:not(.hidden) {
+        gap: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #auth-section #login-box form button,
+      #auth-section #register-box form button,
+      #auth-section #login-box > button,
+      #auth-section #register-box > button {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="portal-section" class="min-h-screen flex flex-col w-full">
+    <main class="flex-1 px-4 py-6 sm:px-6">
+      <div class="max-w-xl mx-auto space-y-6">
+        <!-- TAB CONTENT 1: XBOT CONTROLS -->
+        <div id="tab-content-xbot" class="space-y-6">
+         
+          <div class="space-y-4">
+            <button onclick="openAddAccountModal()" class="xbot-add-account px-4 py-2.5 rounded-full text-xs font-semibold transition flex items-center gap-2 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Add account
+            </button>
+
+            <div id="broker-accounts-container" class="space-y-4">
+              <!-- Dynamically populated broker account cards -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <!-- ================= EDIT / ADD BROKER ACCOUNT MODAL ================= -->
+  <div id="broker-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop hidden">
+    <div class="bg-cardCream rounded-[24px] p-6 sm:p-8 w-full max-w-lg border border-cardBorder shadow-2xl max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-2xl text-forest font-normal" id="broker-modal-title">Edit broker account</h3>
+        <button onclick="closeBrokerModal()" class="text-mutedText hover:text-forest text-xl font-bold px-2">×</button>
+      </div>
+      <p class="text-xs text-mutedText leading-relaxed">
+        These are the trading credentials the XAUUSD bot uses. Only you and the Titan team can see them.
+      </p>
+
+      <form onsubmit="handleSaveBrokerModal(event)" class="space-y-4">
+        <input type="hidden" id="modal-account-id">
+        <div>
+          <label class="block text-xs font-semibold text-forest mb-1.5">Account name</label>
+          <input type="text" id="modal-acc-name" required class="w-full px-4 py-2.5 input-field text-xs" placeholder="e.g. Venom">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-forest mb-1.5">Broker</label>
+          <input type="text" id="modal-broker" required class="w-full px-4 py-2.5 input-field text-xs" placeholder="e.g. Exnessmt5real27">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-forest mb-1.5">Platform</label>
+          <select id="modal-platform" class="w-full px-4 py-2.5 input-field text-xs bg-cardCream">
+            <option value="MT5">MT5</option>
+            <option value="MT4">MT4</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-forest mb-1.5">Server</label>
+          <input type="text" id="modal-server" required class="w-full px-4 py-2.5 input-field text-xs" placeholder="e.g. Exness real5">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-forest mb-1.5">Login / account number</label>
+          <input type="text" id="modal-login" required class="w-full px-4 py-2.5 input-field text-xs" placeholder="e.g. 11536363">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-forest mb-1.5">Password</label>
+          <input type="password" id="modal-password" required class="w-full px-4 py-2.5 input-field text-xs" placeholder="••••••••">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-forest mb-1.5">Notes</label>
+          <textarea id="modal-notes" rows="3" class="w-full px-4 py-2.5 input-field text-xs" placeholder="Lot size, risk settings, anything the team should know"></textarea>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <button type="button" onclick="closeBrokerModal()" class="flex-1 py-3 px-4 rounded-full border border-cardBorder bg-cardCream text-forest text-xs font-medium hover:bg-stone-200/50 transition">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-3 px-4 rounded-full bg-forest hover:bg-forestHover text-white text-xs font-medium transition shadow-sm">
+            Save changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <!-- ================= TOAST NOTIFICATION POPUP ================= -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform translate-y-4">
+    <div class="glass-toast rounded-2xl px-4 py-3 flex items-center gap-3 min-w-[240px] max-w-sm">
+      <div id="toast-icon-bg" class="w-6 h-6 rounded-full bg-emerald-800 text-white flex items-center justify-center shrink-0">
+        <svg id="toast-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <span id="toast-message" class="text-xs font-medium text-forest leading-snug">Action completed</span>
+    </div>
+  </div>
+  <script>
+    let currentAccounts = {};
+    let visiblePasswords = {};
+    let masterAccountActive = true;
+    let toastTimeout = null;
+
+    const seedAccounts = {
+      demo: { name: 'Primary Account', broker: 'OSP', platform: 'MT5', server: 'Exness-MT5Real9', login: '56197382', password: 'demo-password', notes: '', botRunning: false }
+    };
+
+    function showToast(message, success = true) {
+      const container = document.getElementById('toast-container');
+      const text = document.getElementById('toast-message');
+      const iconBg = document.getElementById('toast-icon-bg');
+      if (!container || !text) return;
+      text.textContent = message;
+      iconBg.className = 'w-6 h-6 rounded-full ' + (success ? 'bg-emerald-800' : 'bg-red-700') + ' text-white flex items-center justify-center shrink-0';
+      container.classList.remove('opacity-0', 'translate-y-4');
+      container.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { container.classList.remove('opacity-100', 'translate-y-0'); container.classList.add('opacity-0', 'translate-y-4'); }, 3000);
+    }
+
+    function openAddAccountModal() {
+      document.getElementById('broker-modal-title').innerText = 'Add broker account';
+      document.getElementById('modal-account-id').value = '';
+      ['modal-acc-name','modal-broker','modal-server','modal-login','modal-password','modal-notes'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('modal-platform').value = 'MT5';
+      document.getElementById('broker-modal').classList.remove('hidden');
+    }
+
+    function openEditAccountModal(accId) {
+      const acc = currentAccounts[accId];
+      if (!acc) return;
+      document.getElementById('broker-modal-title').innerText = 'Edit broker account';
+      document.getElementById('modal-account-id').value = accId;
+      document.getElementById('modal-acc-name').value = acc.name || '';
+      document.getElementById('modal-broker').value = acc.broker || '';
+      document.getElementById('modal-platform').value = acc.platform || 'MT5';
+      document.getElementById('modal-server').value = acc.server || '';
+      document.getElementById('modal-login').value = acc.login || '';
+      document.getElementById('modal-password').value = acc.password || '';
+      document.getElementById('modal-notes').value = acc.notes || '';
+      document.getElementById('broker-modal').classList.remove('hidden');
+    }
+
+    function closeBrokerModal() { document.getElementById('broker-modal').classList.add('hidden'); }
+
+    function deleteAccount(accId) {
+      if (confirm('Do you confirm to delete this account?')) { delete currentAccounts[accId]; renderAccountsList(currentAccounts); showToast('Account deleted successfully'); }
+    }
+
+    function setAccountBotState(accId, newState) {
+      if (!masterAccountActive || !currentAccounts[accId]) return;
+      currentAccounts[accId].botRunning = newState;
+      renderAccountsList(currentAccounts);
+      showToast(newState ? 'Bot started for account' : 'Bot stopped for account');
+    }
+
+    function toggleAccountPassword(accId) { visiblePasswords[accId] = !visiblePasswords[accId]; renderAccountsList(currentAccounts); }
+
+    function renderAccountsList(accounts) {
+      const container = document.getElementById('broker-accounts-container');
+      container.innerHTML = '';
+      const keys = Object.keys(accounts);
+
+      if (keys.length === 0) {
+        container.innerHTML = `<div class="xbot-empty-state p-5 text-sm">No broker accounts yet. Add an account to configure your bot.</div>`;
+        return;
+      }
+
+      keys.forEach(accId => {
+        const acc = accounts[accId];
+        const isRunning = masterAccountActive && !!acc.botRunning;
+        const showPwd = !!visiblePasswords[accId];
+        const platform = acc.platform || 'MT5';
+
+        const card = document.createElement('div');
+        card.className = "xbot-account-card";
+        card.innerHTML = `
+          <div class="xbot-card-header">
+            <div class="xbot-account-title">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5" stroke-width="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.5" stroke-width="1.8"/><path stroke-linecap="round" stroke-width="1.8" d="M7 7h.01M7 17h.01"/></svg>
+              <div>
+                <span>${platform} ACCOUNT</span>
+                <span class="xbot-account-name">${acc.name || 'Account'}</span>
+              </div>
+            </div>
+            <div class="xbot-card-actions">
+              <button type="button" onclick="openEditAccountModal('${accId}')" title="Edit account" aria-label="Edit ${acc.name || 'account'}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21H3v-3.572L16.732 3.732z"/></svg>
+                Edit
+              </button>
+              <button type="button" onclick="deleteAccount('${accId}')" title="Remove account" aria-label="Remove ${acc.name || 'account'}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                Remove
+              </button>
+            </div>
+          </div>
+
+          ${isRunning ? '' : `<div class="xbot-account-fields">
+            <div class="xbot-field">
+              <span class="xbot-field-label">Broker</span>
+              <div class="xbot-field-value">${acc.broker || '--'}</div>
+            </div>
+            <div class="xbot-field">
+              <span class="xbot-field-label">Login</span>
+              <div class="xbot-field-value">${acc.login || '--'}</div>
+            </div>
+            <div class="xbot-field">
+              <span class="xbot-field-label">Server</span>
+              <div class="xbot-field-value">${acc.server || '--'}</div>
+            </div>
+            <div class="xbot-field">
+              <span class="xbot-field-label">Password</span>
+              <div class="xbot-field-value">
+                <span>${showPwd ? (acc.password || '') : '••••••••'}</span>
+                <button type="button" onclick="toggleAccountPassword('${accId}')" aria-label="${showPwd ? 'Hide' : 'Show'} account password">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>`}
+
+          ${isRunning ? `
+          <div class="xbot-live-analysis">
+            <div class="xbot-live-heading">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12h3l2-5 4 10 3-7 2 2h4"/></svg>
+              LIVE ANALYSIS
+            </div>
+            <svg class="xbot-live-chart" viewBox="0 0 360 112" preserveAspectRatio="none" aria-hidden="true">
+              <line class="chart-grid" x1="0" y1="28" x2="360" y2="28"/>
+              <line class="chart-grid" x1="0" y1="56" x2="360" y2="56"/>
+              <line class="chart-grid" x1="0" y1="84" x2="360" y2="84"/>
+              <path class="chart-under-glow" d="M8 94 L38 78 L68 84 L98 58 L128 70 L158 35 L188 60 L218 48 L248 66 L278 28 L308 44 L340 22"/>
+              <path class="chart-line" d="M8 94 L38 78 L68 84 L98 58 L128 70 L158 35 L188 60 L218 48 L248 66 L278 28 L308 44 L340 22"/>
+              <circle class="chart-point" cx="340" cy="22" r="5"/>
+            </svg>
+            <div class="xbot-live-steps">
+              <div class="xbot-live-step">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke-width="1.8"/></svg>
+                <span>Detecting market</span>
+                <span class="xbot-live-step-dot"></span>
+              </div>
+              <div class="xbot-live-step">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><path stroke-linecap="round" stroke-width="1.8" d="M8 15l2-6 2 3 2-5 2 8"/></svg>
+                <span>Calibrating stop loss</span>
+                <span class="xbot-live-step-dot"></span>
+              </div>
+              <div class="xbot-live-step">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/></svg>
+                <span>AI scoring</span>
+                <span class="xbot-live-step-dot"></span>
+              </div>
+            </div>
+            <div class="xbot-live-footer">Elite Bot is monitoring your live account</div>
+          </div>
+          ` : ''}
+
+          <div class="xbot-control-panel">
+            <div class="xbot-control-heading">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2" stroke-width="1.8"/><path stroke-linecap="round" stroke-width="1.8" d="M9 7V5h6v2m-7 5h.01M16 12h.01M9 16h6"/></svg>
+              BOT CONTROL
+            </div>
+            <div class="xbot-status-row">
+              <span class="xbot-control-label">Bot Status</span>
+              <span class="xbot-status-pill ${isRunning ? 'is-running' : ''}">
+                <span class="xbot-status-dot"></span>${isRunning ? 'RUNNING' : 'STOPPED'}
+              </span>
+            </div>
+            <div class="xbot-control-buttons">
+              <button type="button" class="xbot-start-button" onclick="setAccountBotState('${accId}', true)" ${!masterAccountActive || isRunning ? 'disabled title="Bot cannot be started right now"' : ''}>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 8.5l5 3.5-5 3.5v-7z"/></svg>
+                START BOT
+              </button>
+              <button type="button" class="xbot-stop-button" onclick="setAccountBotState('${accId}', false)" ${!masterAccountActive || !isRunning ? 'disabled title="Bot is already stopped or account is inactive"' : ''}>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" stroke-width="1.8"/></svg>
+                STOP BOT
+              </button>
+            </div>
+            <div class="xbot-control-note">
+              ${!masterAccountActive ? 'Your account is deactivated or pending master activation. Bot controls are locked.' : `The XAUUSD bot is ${isRunning ? 'running' : 'idle'} on this account.`}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function handleSaveBrokerModal(e) {
+      e.preventDefault();
+      const accId = document.getElementById('modal-account-id').value;
+      const accData = {
+        name: document.getElementById('modal-acc-name').value,
+        broker: document.getElementById('modal-broker').value,
+        platform: document.getElementById('modal-platform').value,
+        server: document.getElementById('modal-server').value,
+        login: document.getElementById('modal-login').value,
+        password: document.getElementById('modal-password').value,
+        notes: document.getElementById('modal-notes').value,
+        botRunning: false
+      };
+      if (accId) { accData.botRunning = !!currentAccounts[accId].botRunning; currentAccounts[accId] = accData; showToast('Broker account updated successfully'); }
+      else { const id = 'account-' + Date.now(); currentAccounts[id] = accData; showToast('New broker account added successfully'); }
+      closeBrokerModal(); renderAccountsList(currentAccounts);
+    }
+
+    currentAccounts = JSON.parse(JSON.stringify(seedAccounts));
+    renderAccountsList(currentAccounts);
+  </script>
+</body>
+</html>
